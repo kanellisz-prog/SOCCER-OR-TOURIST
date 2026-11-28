@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>⚽ Bala & Trivia - 1814 Questions</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #020617;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+    }
+    .container { width: 100%; max-width: 440px; margin: auto; }
+    header {
+      width: 100%; max-width: 440px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 14px; border-bottom: 1px solid #1e293b; margin-bottom: 20px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .logo-icon {
+      background: #10b981; color: #020617; font-size: 22px;
+      padding: 8px 10px; border-radius: 12px; font-weight: 900;
+    }
+    .logo-title {
+      font-weight: 900; font-size: 18px; letter-spacing: 0.5px;
+      background: linear-gradient(to right, #34d399, #22d3ee);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .logo-sub { font-size: 10px; color: #94a3b8; font-weight: 700; letter-spacing: 1px; }
+    .best-score {
+      background: #0f172a; border: 1px solid #1e293b; padding: 6px 12px;
+      border-radius: 12px; font-size: 12px; color: #fbbf24; font-weight: 800;
+    }
+    .card {
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 24px;
+      padding: 22px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+    .badge {
+      display: inline-block; padding: 5px 12px; background: rgba(16, 185, 129, 0.15);
+      color: #34d399; font-size: 12px; font-weight: 700; border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.3); margin-bottom: 14px;
+    }
+    h2 { font-size: 26px; font-weight: 900; margin-bottom: 8px; line-height: 1.2; }
+    p.sub { color: #94a3b8; font-size: 14px; margin-bottom: 20px; }
+    .btn-primary {
+      width: 100%; padding: 16px; border: none; border-radius: 16px;
+      background: linear-gradient(to right, #10b981, #06b6d4);
+      color: #020617; font-weight: 900; font-size: 16px; cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .mode-card {
+      background: #020617; border: 1px solid #1e293b; border-radius: 16px;
+      padding: 16px; margin-bottom: 10px; cursor: pointer; text-align: left;
+      transition: border-color 0.2s;
+    }
+    .mode-card:hover { border-color: #10b981; }
+    .mode-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 4px; color: #fff; }
+    .mode-card p { font-size: 12px; color: #94a3b8; line-height: 1.4; }
+    .hud {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #020617; padding: 11px 13px; border-radius: 16px;
+      border: 1px solid #1e293b; margin-bottom: 12px; font-size: 12px; font-weight: 800;
+    }
+    .lifelines {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
+    }
+    .life-btn {
+      background: #0f172a; border: 1px solid #334155; color: #38bdf8;
+      padding: 10px 12px; border-radius: 14px; font-size: 13px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.15s;
+    }
+    .life-btn:hover:not(:disabled) { border-color: #38bdf8; background: rgba(56, 189, 248, 0.1); }
+    .life-btn:disabled {
+      opacity: 0.35; cursor: not-allowed; text-decoration: line-through; color: #64748b; border-color: #1e293b;
+    }
+    .q-meta { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; margin-bottom: 10px; text-transform: uppercase; font-weight: 700; }
+    .q-text { font-size: 18px; font-weight: 800; line-height: 1.4; margin-bottom: 18px; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn {
+      width: 100%; padding: 14px 15px; border-radius: 14px; border: 1px solid #1e293b;
+      background: #020617; color: #fff; text-align: left; font-size: 15px;
+      font-weight: 700; cursor: pointer; transition: all 0.15s;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .opt-btn.correct { background: #059669; border-color: #34d399; color: #fff; }
+    .opt-btn.wrong { background: #e11d48; border-color: #fb7185; color: #fff; }
+    .opt-btn.eliminated { opacity: 0.2; pointer-events: none; }
+    .opt-btn:disabled { cursor: default; }
+    .aud-badge {
+      background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 2px 8px; border-radius: 8px; font-size: 12px; font-weight: 900;
+    }
+    .fun-fact-box {
+      margin-top: 16px; padding: 14px; border-radius: 14px;
+      background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.35);
+      animation: fadeIn 0.25s ease-in;
+    }
+    .fun-fact-title {
+      font-size: 11px; font-weight: 900; color: #fbbf24; text-transform: uppercase;
+      letter-spacing: 0.6px; margin-bottom: 4px; display: flex; align-items: center; gap: 5px;
+    }
+    .fun-fact-text { font-size: 13px; color: #e2e8f0; line-height: 1.45; margin-bottom: 12px; }
+    .fact-buttons {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .btn-skip {
+      width: 100%; padding: 12px; border: 1px solid #334155; border-radius: 12px;
+      background: #1e293b; color: #94a3b8; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .btn-next {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: #10b981; color: #020617; font-weight: 900; font-size: 13px; cursor: pointer;
+    }
+    .btn-back {
+      width: 100%; padding: 12px; background: transparent; border: none;
+      color: #94a3b8; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px;
+    }
+    .cat-pills {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+    }
+    .cat-pill {
+      background: #020617; border: 1px solid #1e293b; color: #94a3b8;
+      padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .cat-pill.active {
+      background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #34d399;
+    }
+    .hidden { display: none !important; }
+    .score-big { font-size: 44px; font-weight: 900; color: #34d399; margin: 16px 0; }
+    .stats-row { display: flex; justify-content: space-around; margin-bottom: 20px; background: #020617; padding: 12px; border-radius: 14px; border: 1px solid #1e293b; }
+    .stat-box span { display: block; font-size: 11px; color: #94a3b8; }
+    .stat-box strong { font-size: 18px; color: #fff; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo" onclick="showScreen('home')">
+      <div class="logo-icon">⚽</div>
+      <div>
+        <div class="logo-title">BALA & TRIVIA</div>
+        <div class="logo-sub" id="dbCountHeader">MEGA DB EDITION</div>
+      </div>
+    </div>
+    <div class="best-score" id="highScoreBadge">🏆 0</div>
+  </header>
+
+  <div class="container">
+    <div id="screen-home" class="card" style="text-align: center;">
+      <div class="badge" id="homeDbBadge">🎲 Φόρτωση Βάσης...</div>
+      <h2>Δείξε πόσο μπάλα ξέρεις!</h2>
+      <p class="sub">Super League, Champions League, Mundial, κορυφαίες λίγκες & θρύλοι χωρίς επαναλήψεις.</p>
+      <button class="btn-primary" onclick="showScreen('setup')">▶ ΕΝΑΡΞΗ ΠΑΙΧΝΙΔΙΟΥ</button>
+    </div>
+
+    <div id="screen-setup" class="card hidden">
+      <div class="badge" id="progressDbBadge">📊 Έπαιξες: 0 ερωτήσεις</div>
+      <h3 style="margin-bottom: 8px; font-size: 15px; color: #cbd5e1;">Κατηγορία:</h3>
+      <div class="cat-pills" id="catPills">
+        <button class="cat-pill active" onclick="selectCat('ALL', this)">🌍 Όλες</button>
+        <button class="cat-pill" onclick="selectCat('Mundial & Euro', this)">🏆 Mundial & Euro</button>
+        <button class="cat-pill" onclick="selectCat('Champions League', this)">⭐ Champions League</button>
+        <button class="cat-pill" onclick="selectCat('Ελληνικό Ποδόσφαιρο', this)">🇬🇷 Ελλάδα</button>
+        <button class="cat-pill" onclick="selectCat('Ευρωπαϊκές Λίγκες', this)">⚽ Λίγκες & Θρύλοι</button>
+      </div>
+
+      <h3 style="margin-bottom: 10px; font-size: 15px; color: #cbd5e1;">Mode Αγώνα:</h3>
+      <div class="mode-card" onclick="startGame('classic')">
+        <h4>⚡ Classic Match (❤️❤️ 2 Ζωές)</h4>
+        <p>12 random ερωτήσεις ανά γύρο. Έχεις περιθώριο για 1 λάθος — στο 2ο χάνεις!</p>
+      </div>
+      <div class="mode-card" onclick="startGame('survival')" style="border-color: rgba(244,63,94,0.4);">
+        <h4 style="color: #fb7185;">💀 Sudden Death (❤️ 1 Ζωή)</h4>
+        <p>Όλες οι ερωτήσεις στη σειρά — ένα λάθος ή τέλος χρόνου και τελείωσες!</p>
+      </div>
+      <button class="btn-back" onclick="showScreen('home')">← Πίσω</button>
+    </div>
+
+    <div id="screen-game" class="hidden">
+      <div class="hud">
+        <span id="hudProgress" style="color: #94a3b8;">1 / 12</span>
+        <span id="hudLives" style="letter-spacing: 1px;">❤️❤️</span>
+        <span id="hudStreak" style="color: #fb923c;">🔥 0</span>
+        <span id="hudScore" style="color: #34d399;">0 pts</span>
+        <span id="hudTimer" style="color: #22d3ee;">⏱️ 15s</span>
+      </div>
+
+      <div class="lifelines">
+        <button class="life-btn" id="btn5050" onclick="use5050()">🌓 50 / 50</button>
+        <button class="life-btn" id="btnAudience" onclick="useAudience()">👥 Βοήθεια Κοινού</button>
+      </div>
+
+      <div class="card">
+        <div class="q-meta">
+          <span id="qCatLabel">ΚΑΤΗΓΟΡΙΑ</span>
+          <span id="qDiffLabel">ΕΠΙΠΕΔΟ</span>
+        </div>
+        <div class="q-text" id="qText">Ερώτηση...</div>
+        <div class="options" id="optionsBox"></div>
+
+        <div id="funFactBox" class="fun-fact-box hidden">
+          <div class="fun-fact-title">💡 FUN FACT</div>
+          <div class="fun-fact-text" id="funFactText"></div>
+          <div class="fact-buttons">
+            <button class="btn-skip" id="btnSkipFact" onclick="skipFact()">⏭️ SKIP</button>
+            <button class="btn-next" id="btnNextQ" onclick="nextStep()">ΕΠΟΜΕΝΗ →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-results" class="card hidden" style="text-align: center;">
+      <div class="badge" id="resBadge">ΤΕΛΟΣ ΑΓΩΝΑ</div>
+      <h2 id="resTitle">Πολύ δυνατός!</h2>
+      <div class="score-big" id="resScore">0 pts</div>
+      <div class="stats-row">
+        <div class="stat-box"><span>Σωστές</span><strong id="resCorrect">0/0</strong></div>
+        <div class="stat-box"><span>Max Σερί</span><strong id="resMaxStreak">0</strong></div>
+        <div class="stat-box"><span>Ρεκόρ</span><strong id="resBest">0</strong></div>
+      </div>
+      <button class="btn-primary" onclick="showScreen('setup')">🔄 ΠΑΙΞΕ ΞΑΝΑ</button>
+      <button class="btn-back" onclick="showScreen('home')">Κεντρικό Μενού</button>
+    </div>
+  </div>
+
+  <!-- Φόρτωση των 4 εξωτερικών πακέτων δεδομένων χωρίς σφάλματα CORS -->
+  <script src="db_part1.js"></script>
+  <script src="db_part2.js"></script>
+  <script src="db_part3.js"></script>
+  <script src="db_part4.js"></script>
+
+  <script>
+    const MASTER_QUESTIONS_DB = [
+      ...(window.DB_PART_1 || []),
+      ...(window.DB_PART_2 || []),
+      ...(window.DB_PART_3 || []),
+      ...(window.DB_PART_4 || [])
+    ];
+
+    const STORAGE_KEY_USED = 'bala_used_mega_v1';
+    const STORAGE_KEY_HIGH = 'bala_highscore_mega_v1';
+
+    let selectedCategory = 'ALL';
+    let currentMode = 'classic';
+    let sessionQuestions = [];
+    let currentIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let correctCount = 0;
+    let lives = 2;
+    let timeLeft = 15;
+    let timerInterval = null;
+    let locked = false;
+    let used5050 = false;
+    let usedAudience = false;
+    let isGameOverOut = false;
+    let highScore = parseInt(localStorage.getItem(STORAGE_KEY_HIGH) || '0');
+
+    document.getElementById('highScoreBadge').innerText = '🏆 ' + highScore;
+    document.getElementById('dbCountHeader').innerText = `MEGA DB • ${MASTER_QUESTIONS_DB.length} ΕΡΩΤΗΣΕΙΣ`;
+    document.getElementById('homeDbBadge').innerText = `🎲 ${MASTER_QUESTIONS_DB.length} Ερωτήσεις + Fun Facts & Skip`;
+
+    function updateProgressBadge() {
+      const used = JSON.parse(localStorage.getItem(STORAGE_KEY_USED) || '[]');
+      document.getElementById('progressDbBadge').innerText = `📊 Έπαιξες: ${used.length} / ${MASTER_QUESTIONS_DB.length}`;
+    }
+    updateProgressBadge();
+
+    function selectCat(cat, btnEl) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+    }
+
+    function showScreen(name) {
+      clearInterval(timerInterval);
+      if (name === 'setup') updateProgressBadge();
+      ['home', 'setup', 'game', 'results'].forEach(s => {
+        document.getElementById('screen-' + s).classList.add('hidden');
+      });
+      document.getElementById('screen-' + name).classList.remove('hidden');
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getFreshQuestions(countNeeded) {
+      let usedIndices = JSON.parse(localStorage.getItem(STORAGE_KEY_USED) || '[]');
+      let availableIndices = [];
+
+      for (let i = 0; i < MASTER_QUESTIONS_DB.length; i++) {
+        const matchCat = (selectedCategory === 'ALL' || MASTER_QUESTIONS_DB[i].catName === selectedCategory);
+        if (matchCat && !usedIndices.includes(i)) {
+          availableIndices.push(i);
+        }
+      }
+
+      if (availableIndices.length < Math.min(countNeeded, 12)) {
+        // Reset only used questions for the selected category
+        usedIndices = usedIndices.filter(idx => {
+          if (selectedCategory === 'ALL') return false;
+          return MASTER_QUESTIONS_DB[idx] && MASTER_QUESTIONS_DB[idx].catName !== selectedCategory;
+        });
+        availableIndices = [];
+        for (let i = 0; i < MASTER_QUESTIONS_DB.length; i++) {
+          if (selectedCategory === 'ALL' || MASTER_QUESTIONS_DB[i].catName === selectedCategory) {
+            availableIndices.push(i);
+          }
+        }
+      }
+
+      const shuffled = shuffleArray(availableIndices);
+      const selectedIndices = shuffled.slice(0, countNeeded);
+
+      const updatedUsed = [...new Set([...usedIndices, ...selectedIndices])];
+      localStorage.setItem(STORAGE_KEY_USED, JSON.stringify(updatedUsed));
+
+      return selectedIndices.map(idx => MASTER_QUESTIONS_DB[idx]);
+    }
+
+    function renderLives() {
+      const maxLives = currentMode === 'classic' ? 2 : 1;
+      let hearts = '';
+      for (let i = 0; i < maxLives; i++) {
+        hearts += i < lives ? '❤️' : '🖤';
+      }
+      document.getElementById('hudLives').innerText = hearts;
+    }
+
+    function startGame(mode) {
+      currentMode = mode;
+      lives = mode === 'classic' ? 2 : 1;
+
+      const countToDraw = mode === 'classic' ? 12 : MASTER_QUESTIONS_DB.length;
+      sessionQuestions = getFreshQuestions(countToDraw);
+      
+      currentIdx = 0;
+      score = 0;
+      streak = 0;
+      maxStreak = 0;
+      correctCount = 0;
+      used5050 = false;
+      usedAudience = false;
+      isGameOverOut = false;
+
+      document.getElementById('btn5050').disabled = false;
+      document.getElementById('btnAudience').disabled = false;
+      renderLives();
+
+      showScreen('game');
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      locked = false;
+      timeLeft = 15;
+      const q = sessionQuestions[currentIdx];
+
+      document.getElementById('funFactBox').classList.add('hidden');
+      
+      document.getElementById('hudProgress').innerText = currentMode === 'classic' 
+        ? `${currentIdx + 1}/${sessionQuestions.length}` 
+        : `#${currentIdx + 1}`;
+      document.getElementById('hudStreak').innerText = '🔥 ' + streak;
+      document.getElementById('hudScore').innerText = score + ' pts';
+      document.getElementById('hudTimer').innerText = '⏱️ ' + timeLeft + 's';
+      document.getElementById('hudTimer').style.color = '#22d3ee';
+
+      document.getElementById('qCatLabel').innerText = q.catName;
+      document.getElementById('qDiffLabel').innerText = q.diff;
+      document.getElementById('qText').innerText = q.q;
+
+      const box = document.getElementById('optionsBox');
+      box.innerHTML = '';
+      q.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.id = 'opt-' + i;
+        btn.innerHTML = `<span>${opt}</span>`;
+        btn.onclick = () => checkAnswer(i, btn);
+        box.appendChild(btn);
+      });
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        const tEl = document.getElementById('hudTimer');
+        tEl.innerText = '⏱️ ' + timeLeft + 's';
+        if (timeLeft <= 5) tEl.style.color = '#fb7185';
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          checkAnswer(-1, null);
+        }
+      }, 1000);
+    }
+
+    function use5050() {
+      if (locked || used5050) return;
+      used5050 = true;
+      document.getElementById('btn5050').disabled = true;
+
+      const q = sessionQuestions[currentIdx];
+      const wrongIndices = [0, 1, 2, 3].filter(i => i !== q.ans);
+      wrongIndices.sort(() => Math.random() - 0.5);
+      const toRemove = wrongIndices.slice(0, 2);
+
+      toRemove.forEach(idx => {
+        const btn = document.getElementById('opt-' + idx);
+        if (btn) {
+          btn.classList.add('eliminated');
+          btn.disabled = true;
+        }
+      });
+    }
+
+    function useAudience() {
+      if (locked || usedAudience) return;
+      usedAudience = true;
+      document.getElementById('btnAudience').disabled = true;
+
+      const q = sessionQuestions[currentIdx];
+      const activeIndices = [0, 1, 2, 3].filter(i => {
+        const btn = document.getElementById('opt-' + i);
+        return btn && !btn.classList.contains('eliminated');
+      });
+
+      let remaining = 100;
+      const correctShare = Math.floor(Math.random() * 25) + 52;
+      remaining -= correctShare;
+
+      const wrongActive = activeIndices.filter(i => i !== q.ans);
+      const shares = {};
+      shares[q.ans] = correctShare;
+
+      wrongActive.forEach((idx, pos) => {
+        if (pos === wrongActive.length - 1) {
+          shares[idx] = remaining;
+        } else {
+          const val = Math.floor(Math.random() * (remaining + 1));
+          shares[idx] = val;
+          remaining -= val;
+        }
+      });
+
+      activeIndices.forEach(idx => {
+        const btn = document.getElementById('opt-' + idx);
+        if (btn && !btn.querySelector('.aud-badge')) {
+          const badge = document.createElement('span');
+          badge.className = 'aud-badge';
+          badge.innerText = `👥 ${shares[idx]}%`;
+          btn.appendChild(badge);
+        }
+      });
+    }
+
+    function checkAnswer(chosenIdx, btnEl) {
+      if (locked) return;
+      locked = true;
+      clearInterval(timerInterval);
+
+      const q = sessionQuestions[currentIdx];
+      const buttons = document.querySelectorAll('.opt-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      const isCorrect = chosenIdx === q.ans;
+      if (isCorrect) {
+        if (btnEl) btnEl.classList.add('correct');
+        streak++;
+        if (streak > maxStreak) maxStreak = streak;
+        correctCount++;
+        score += 100 + (streak * 25) + (timeLeft * 5);
+        document.getElementById('hudScore').innerText = score + ' pts';
+        document.getElementById('hudStreak').innerText = '🔥 ' + streak;
+      } else {
+        if (btnEl) btnEl.classList.add('wrong');
+        const rightBtn = document.getElementById('opt-' + q.ans);
+        if (rightBtn) rightBtn.classList.add('correct');
+        streak = 0;
+        lives--;
+        renderLives();
+        document.getElementById('hudStreak').innerText = '🔥 0';
+      }
+
+      isGameOverOut = (lives <= 0);
+
+      document.getElementById('funFactText').innerText = q.fact;
+      const nextBtn = document.getElementById('btnNextQ');
+      if (isGameOverOut || currentIdx + 1 >= sessionQuestions.length) {
+        nextBtn.innerText = 'ΤΕΛΟΣ 🏆';
+      } else {
+        nextBtn.innerText = 'ΕΠΟΜΕΝΗ →';
+      }
+      document.getElementById('funFactBox').classList.remove('hidden');
+    }
+
+    function skipFact() {
+      nextStep();
+    }
+
+    function nextStep() {
+      if (isGameOverOut) {
+        endGame(true);
+        return;
+      }
+      currentIdx++;
+      if (currentIdx >= sessionQuestions.length) {
+        endGame(false);
+      } else {
+        loadQuestion();
+      }
+    }
+
+    function endGame(outOfLives) {
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem(STORAGE_KEY_HIGH, highScore);
+        document.getElementById('highScoreBadge').innerText = '🏆 ' + highScore;
+      }
+      const totalAnswered = currentIdx + 1;
+      document.getElementById('resBadge').innerText = outOfLives
+        ? (currentMode === 'survival' ? '💀 SUDDEN DEATH OUT' : '💔 ΤΕΛΟΣ ΖΩΩΝ')
+        : '🏆 ΤΕΛΟΣ ΑΓΩΝΑ';
+      document.getElementById('resTitle').innerText = outOfLives
+        ? 'Έμεινες από ζωές!'
+        : (correctCount >= 9 ? 'Μπαλαδόρος ολκής!' : 'Καλή προσπάθεια!');
+      document.getElementById('resScore').innerText = score + ' pts';
+      document.getElementById('resCorrect').innerText = `${correctCount} / ${totalAnswered}`;
+      document.getElementById('resMaxStreak').innerText = maxStreak;
+      document.getElementById('resBest').innerText = highScore;
+      showScreen('results');
+    }
+  </script>
+</body>
+</html>
